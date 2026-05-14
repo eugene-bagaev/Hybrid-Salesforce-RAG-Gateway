@@ -1,0 +1,38 @@
+services:
+  gateway:
+    build:
+      context: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - REDIS_URL=redis:6379
+      - RAG_SERVICE_URL=http://rag_service:8000
+      - JWT_SECRET=super_secret_key_for_demo
+      - PORT=8080
+    depends_on:
+      - redis
+      - rag_service
+    networks:
+      - rag_net
+
+  rag_service:
+    build:
+      context: ./rag_service
+    ports:
+      - "8000:8000"
+    environment:
+      - PINECONE_API_KEY=mock_key
+      - OPENAI_API_KEY=mock_key
+    networks:
+      - rag_net
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - rag_net
+
+networks:
+  rag_net:
+    driver: bridge
